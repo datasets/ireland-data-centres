@@ -1,6 +1,6 @@
-Data centres used 23% of Ireland's electricity in 2025, up from 5% in 2015. That is getting close to the 28% used by all the country's homes. This dataset gives the electricity used by data centres, homes and everyone else, by year and by quarter since 2015.
+Data centres used 23% of Ireland's metered electricity in 2025, up from 5% in 2015. That is getting close to the 28% used by all the country's homes. This dataset gives the electricity used by data centres, homes and everyone else, by year and by quarter since 2015.
 
-Updated annually, after the Central Statistics Office (CSO) publishes in July. The latest figures are for the last quarter of 2025.
+Updated annually, after the Central Statistics Office (CSO) publishes in June or July. The latest figures are for the last quarter of 2025.
 
 ## What stands out
 
@@ -24,8 +24,9 @@ All amounts are in gigawatt hours. One gigawatt hour is a million kilowatt hours
 
 ## Caveats
 
-- **The CSO has to work out which meters are data centres.** There is no list and no agreed definition. It goes through about 2.6 million meters, looking at large users, company names and business parks, so small data centres can be missed.
-- **Past figures can change.** The CSO revises all years when it finds a data centre it had missed or included by mistake.
+- **The CSO has to work out which meters are data centres.** Meters aren't marked as data centres, and there is no agreed definition. It goes through about 2.6 million meters, looking at large users, company names and business parks, so small data centres can be missed.
+- **Past figures can change.** The CSO can revise any year when it finds a data centre it had missed or included by mistake.
+- **"Homes" is a little too high.** Some farms and small shops are on household tariffs, so the CSO counts them as homes and calls its figure for homes an over-estimate. Everyone else is in "other businesses": companies, public services, most farms and street lighting.
 - **Only electricity bought from the grid.** What a data centre makes on site, with its own gas or diesel generators, isn't in these figures.
 - **This is not all about AI.** The figures don't say what the computers are used for.
 - **Small differences are rounding.** Our years add up four rounded quarters, so they can be 1 or 2 gigawatt hours away from the CSO's.

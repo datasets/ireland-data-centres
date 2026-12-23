@@ -79,12 +79,12 @@
           {
             "name": "homes_gwh",
             "type": "integer",
-            "description": "Electricity used by homes, in gigawatt hours."
+            "description": "Electricity used by homes, in gigawatt hours. A little too high, because some farms and small shops are counted as homes."
           },
           {
             "name": "other_businesses_gwh",
             "type": "integer",
-            "description": "Everything else, in gigawatt hours: businesses other than data centres, farms and public services."
+            "description": "Everything else, in gigawatt hours: other businesses, public services, most farms and street lighting."
           },
           {
             "name": "total_gwh",
@@ -156,7 +156,7 @@
     {
       "name": "data-centre-share",
       "title": "Data centres now use 23% of Ireland's electricity, up from 5% in 2015",
-      "description": "Share of all metered electricity, by year. Homes used 28% in 2025, down from 34% in 2015. The rest goes to other businesses, farms and public services.",
+      "description": "Share of all metered electricity, by year. Homes used 28% in 2025, down from 34% in 2015. The rest goes to other businesses, public services and most farms.",
       "resources": [
         "yearly"
       ],
