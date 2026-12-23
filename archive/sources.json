@@ -1,0 +1,20 @@
+{
+  "retrieved": "2026-12-23",
+  "userAgent": "datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)",
+  "files": [
+    {
+      "name": "MEC02.csv",
+      "url": "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MEC02/CSV/1.0/en",
+      "bytes": 12142,
+      "sha256": "6cc855c6e10f773fd4cfb5ba7a72b1e70e0d8c49d068411b3340b6545d566644",
+      "updatedByCso": "2026-07-07"
+    },
+    {
+      "name": "MEC03.csv",
+      "url": "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MEC03/CSV/1.0/en",
+      "bytes": 200661,
+      "sha256": "9f00844f8df7bc59143c66eede50482bec07e1dfda25c80c06c1ed16ead46b81",
+      "updatedByCso": "2026-07-07"
+    }
+  ]
+}

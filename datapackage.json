@@ -1,0 +1,446 @@
+{
+  "name": "ireland-data-centres",
+  "title": "Data Centres' Share of Ireland's Electricity",
+  "description": "How much of Ireland's electricity goes to data centres, by quarter and year since 2015, against homes and other businesses. In 2025 it was 23%, up from 5% ten years earlier.",
+  "keywords": [
+    "data centres ireland",
+    "data center electricity",
+    "ireland electricity consumption",
+    "data centre energy use",
+    "ai energy demand",
+    "cso ireland",
+    "electricity by sector",
+    "ireland energy"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Central Statistics Office Ireland, Data Centres Metered Electricity Consumption, table MEC02",
+      "path": "https://data.cso.ie/table/MEC02"
+    },
+    {
+      "title": "Central Statistics Office Ireland, Metered Electricity Consumption, table MEC03",
+      "path": "https://data.cso.ie/table/MEC03"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 600,
+    "gate": {
+      "minRows": 11,
+      "resources": {
+        "data/yearly.csv": {
+          "minRows": 11,
+          "key": "year",
+          "maxKeyLoss": 0,
+          "dateField": "year",
+          "maxLagDays": 950
+        },
+        "data/quarterly.csv": {
+          "minRows": 44,
+          "key": "quarter",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/yearly.csv",
+      "name": "yearly",
+      "title": "Metered electricity by user and year, since 2015",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "data_centres_gwh",
+            "type": "integer",
+            "description": "Electricity used by data centres, in gigawatt hours (a gigawatt hour is a million units on a home bill)."
+          },
+          {
+            "name": "homes_gwh",
+            "type": "integer",
+            "description": "Electricity used by homes, in gigawatt hours."
+          },
+          {
+            "name": "other_businesses_gwh",
+            "type": "integer",
+            "description": "Everything else, in gigawatt hours: businesses other than data centres, farms and public services."
+          },
+          {
+            "name": "total_gwh",
+            "type": "integer",
+            "description": "All metered electricity, in gigawatt hours."
+          },
+          {
+            "name": "data_centre_share_percent",
+            "type": "number",
+            "description": "Data centres' share of the total, in percent."
+          },
+          {
+            "name": "homes_share_percent",
+            "type": "number",
+            "description": "Homes' share of the total, in percent."
+          }
+        ],
+        "primaryKey": [
+          "year"
+        ]
+      }
+    },
+    {
+      "path": "data/quarterly.csv",
+      "name": "quarterly",
+      "title": "Metered electricity used by data centres and by everyone else, by quarter",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "quarter",
+            "type": "string",
+            "description": "Quarter, such as 2025-Q4.",
+            "constraints": {
+              "required": true,
+              "pattern": "^\\d{4}-Q[1-4]$"
+            }
+          },
+          {
+            "name": "data_centres_gwh",
+            "type": "integer",
+            "description": "Electricity used by data centres, in gigawatt hours."
+          },
+          {
+            "name": "other_users_gwh",
+            "type": "integer",
+            "description": "Electricity used by everyone else, homes included, in gigawatt hours."
+          },
+          {
+            "name": "total_gwh",
+            "type": "integer",
+            "description": "All metered electricity, in gigawatt hours."
+          },
+          {
+            "name": "data_centre_share_percent",
+            "type": "number",
+            "description": "Data centres' share of the total, in percent."
+          }
+        ],
+        "primaryKey": [
+          "quarter"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "data-centre-share",
+      "title": "Data centres now use 23% of Ireland's electricity, up from 5% in 2015",
+      "description": "Share of all metered electricity, by year. Homes used 28% in 2025, down from 34% in 2015. The rest goes to other businesses, farms and public services.",
+      "resources": [
+        "yearly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 340,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.data_centre_share_percent)",
+            "as": "Data centres"
+          },
+          {
+            "calculate": "toNumber(datum.homes_share_percent)",
+            "as": "Homes"
+          },
+          {
+            "fold": [
+              "Data centres",
+              "Homes"
+            ],
+            "as": [
+              "who",
+              "v"
+            ]
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "calculate": "datum.who + ' ' + format(datum.v, '.0f') + '%'",
+            "as": "lab"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "title": null,
+            "axis": {
+              "format": "d",
+              "grid": false,
+              "tickMinStep": 1
+            },
+            "scale": {
+              "nice": false,
+              "domainMin": 2015,
+              "padding": 0
+            }
+          },
+          "y": {
+            "field": "v",
+            "type": "quantitative",
+            "title": "Share of all electricity used, %",
+            "scale": {
+              "domain": [
+                0,
+                40
+              ]
+            }
+          },
+          "color": {
+            "field": "who",
+            "type": "nominal",
+            "legend": null,
+            "scale": {
+              "domain": [
+                "Data centres",
+                "Homes"
+              ],
+              "range": [
+                "#2563eb",
+                "#8b919d"
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 3
+            }
+          },
+          {
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 60,
+              "opacity": 0.001
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "who",
+                  "title": "User"
+                },
+                {
+                  "field": "v",
+                  "title": "Share, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === datum.last"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "right",
+              "dy": -14,
+              "fontSize": 14,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "growth-since-2015",
+      "title": "Data centres account for three-quarters of the growth in Ireland's electricity use since 2015",
+      "description": "Change in yearly electricity use between 2015 and 2025, in thousands of gigawatt hours. Total use rose by 8,400 gigawatt hours, and data centres took 6,400 of them.",
+      "resources": [
+        "yearly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 190,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.yr === 2015 || datum.yr === datum.last"
+          },
+          {
+            "calculate": "toNumber(datum.data_centres_gwh)",
+            "as": "Data centres"
+          },
+          {
+            "calculate": "toNumber(datum.homes_gwh)",
+            "as": "Homes"
+          },
+          {
+            "calculate": "toNumber(datum.other_businesses_gwh)",
+            "as": "Other businesses"
+          },
+          {
+            "fold": [
+              "Data centres",
+              "Homes",
+              "Other businesses"
+            ],
+            "as": [
+              "who",
+              "g"
+            ]
+          },
+          {
+            "calculate": "(datum.yr === 2015 ? -1 : 1) * datum.g / 1000",
+            "as": "s"
+          },
+          {
+            "aggregate": [
+              {
+                "op": "sum",
+                "field": "s",
+                "as": "chg"
+              }
+            ],
+            "groupby": [
+              "who"
+            ]
+          },
+          {
+            "calculate": "'+' + format(datum.chg, '.1f')",
+            "as": "lab"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "who",
+            "type": "nominal",
+            "title": null,
+            "sort": [
+              "Data centres",
+              "Other businesses",
+              "Homes"
+            ],
+            "axis": {
+              "labelFontSize": 13,
+              "ticks": false,
+              "domain": false
+            }
+          },
+          "x": {
+            "field": "chg",
+            "type": "quantitative",
+            "title": "Change from 2015 to 2025, thousand gigawatt hours a year",
+            "scale": {
+              "domain": [
+                0,
+                7
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.who === 'Data centres'",
+                  "value": "#2563eb"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "who",
+                  "title": "User"
+                },
+                {
+                  "field": "chg",
+                  "title": "Change, thousand GWh",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 6,
+              "fontSize": 13,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
