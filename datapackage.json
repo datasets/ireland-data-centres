@@ -396,6 +396,10 @@
                 0,
                 7
               ]
+            },
+            "axis": {
+              "tickCount": 7,
+              "format": "d"
             }
           }
         },
